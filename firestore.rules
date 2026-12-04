@@ -1,0 +1,255 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidVisit(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 64 &&
+             data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 120 &&
+             data.commune is string && data.commune.size() >= 1 && data.commune.size() <= 80 &&
+             data.visitDate is string && data.visitDate.size() >= 4 && data.visitDate.size() <= 32 &&
+             data.timeSlot is string && data.timeSlot.size() >= 2 && data.timeSlot.size() <= 32 &&
+             data.visitMode in ['SUR_PLACE', 'VISIO_DRONE'] &&
+             data.status in ['CONFIRMEE', 'REPORTEE', 'ANNULEE'] &&
+             data.visitorName is string && data.visitorName.size() >= 1 && data.visitorName.size() <= 80 &&
+             data.visitorPhone is string && data.visitorPhone.size() <= 30 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSignedVoucher(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.voucherNumber is string && data.voucherNumber.size() >= 1 && data.voucherNumber.size() <= 40 &&
+             data.templateType in ['TERRAIN_STANDARD', 'VISIO_DRONE', 'MULTI_PARCELLES'] &&
+             data.microRegion in ['OUEST', 'SUD', 'NORD', 'EST'] &&
+             data.commune is string && data.commune.size() >= 1 && data.commune.size() <= 80 &&
+             data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 120 &&
+             data.cadastralRef is string && data.cadastralRef.size() <= 60 &&
+             data.surfaceSqm is int && data.surfaceSqm >= 0 && data.surfaceSqm <= 5000000 &&
+             data.priceEur is int && data.priceEur >= 0 && data.priceEur <= 100000000 &&
+             data.visitDate is string && data.visitDate.size() >= 4 && data.visitDate.size() <= 32 &&
+             data.visitorName is string && data.visitorName.size() >= 1 && data.visitorName.size() <= 80 &&
+             data.visitorPhone is string && data.visitorPhone.size() <= 30 &&
+             data.visitorEmail is string && data.visitorEmail.size() <= 100 &&
+             data.agentName is string && data.agentName.size() >= 1 && data.agentName.size() <= 80 &&
+             data.agencyName is string && data.agencyName.size() <= 100 &&
+             data.signaturePath is string && data.signaturePath.size() >= 5 && data.signaturePath.size() <= 8000 &&
+             data.status in ['SIGNE', 'ARCHIVE', 'ANNULE'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidProspect(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.phone is string && data.phone.size() <= 30 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.transactionType in ['BUY', 'RENT'] &&
+             data.targetCategory in [
+               'TERRAINS', 'MAISONS', 'APPARTEMENTS', 'STUDIOS',
+               'LOCAUX_PROFESSIONNELS', 'BUREAUX', 'LOCAL_COMMERCIAL',
+               'CAFES_HOTELS_RESTAURANTS', 'LOCAL_ACTIVITE', 'AGRICULTURE_FORETS'
+             ] &&
+             data.microRegion in ['OUEST', 'SUD', 'NORD', 'EST'] &&
+             data.preferredCommunes is string && data.preferredCommunes.size() <= 120 &&
+             data.minBudgetEur is int && data.minBudgetEur >= 0 && data.minBudgetEur <= 100000000 &&
+             data.maxBudgetEur is int && data.maxBudgetEur >= data.minBudgetEur && data.maxBudgetEur <= 100000000 &&
+             data.minSurfaceSqm is int && data.minSurfaceSqm >= 0 && data.minSurfaceSqm <= 5000000 &&
+             data.financingStatus in ['COMPTANT', 'ACCORD_BANQUE', 'EN_ETUDE', 'BAIL_PRO'] &&
+             data.availabilityStatus in ['DISPONIBLE', 'VISITE_PLANIFIEE', 'EN_OFFRE', 'ARCHIVE'] &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidVoiceNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.dossierType in ['VISITE', 'CLIENT', 'BON_SIGNE', 'BIEN', 'GENERAL'] &&
+             data.dossierId is string && data.dossierId.size() >= 1 && data.dossierId.size() <= 128 &&
+             data.dossierTitle is string && data.dossierTitle.size() >= 1 && data.dossierTitle.size() <= 140 &&
+             data.commune is string && data.commune.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.transcript is string && data.transcript.size() >= 1 && data.transcript.size() <= 20000 &&
+             data.summary is string && data.summary.size() <= 1000 &&
+             data.keyPoints is list && data.keyPoints.size() <= 20 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 7200 &&
+             data.localAudioPath is string && data.localAudioPath.size() <= 512 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/visits/{visitId} {
+      allow get: if isOwner(userId) && isValidId(visitId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(visitId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'propertyId', 'propertyTitle', 'commune',
+                         'visitDate', 'timeSlot', 'visitMode', 'status',
+                         'visitorName', 'visitorPhone', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'propertyId', 'propertyTitle', 'commune',
+                         'visitDate', 'timeSlot', 'visitMode', 'status',
+                         'visitorName', 'visitorPhone', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       incoming().status == 'CONFIRMEE' &&
+                       isValidVisit(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(visitId) &&
+                       existing().status != 'ANNULEE' &&
+                       incoming().userId == existing().userId &&
+                       incoming().propertyId == existing().propertyId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidVisit(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'visitDate', 'timeSlot', 'visitMode', 'status',
+                         'visitorPhone', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(visitId);
+    }
+
+    match /users/{userId}/signed_vouchers/{voucherId} {
+      allow get: if isOwner(userId) && isValidId(voucherId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(voucherId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'voucherNumber', 'templateType', 'microRegion',
+                         'commune', 'propertyTitle', 'cadastralRef', 'surfaceSqm',
+                         'priceEur', 'visitDate', 'visitorName', 'visitorPhone',
+                         'visitorEmail', 'agentName', 'agencyName', 'signaturePath',
+                         'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'voucherNumber', 'templateType', 'microRegion',
+                         'commune', 'propertyTitle', 'cadastralRef', 'surfaceSqm',
+                         'priceEur', 'visitDate', 'visitorName', 'visitorPhone',
+                         'visitorEmail', 'agentName', 'agencyName', 'signaturePath',
+                         'status', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       incoming().status == 'SIGNE' &&
+                       isValidSignedVoucher(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(voucherId) &&
+                       existing().status != 'ANNULE' &&
+                       incoming().userId == existing().userId &&
+                       incoming().voucherNumber == existing().voucherNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidSignedVoucher(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'notes', 'visitorPhone', 'visitorEmail', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(voucherId);
+    }
+
+    match /users/{userId}/prospects/{prospectId} {
+      allow get: if isOwner(userId) && isValidId(prospectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(prospectId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'phone', 'email',
+                         'transactionType', 'targetCategory', 'microRegion',
+                         'preferredCommunes', 'minBudgetEur', 'maxBudgetEur',
+                         'minSurfaceSqm', 'financingStatus', 'availabilityStatus',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'phone', 'email',
+                         'transactionType', 'targetCategory', 'microRegion',
+                         'preferredCommunes', 'minBudgetEur', 'maxBudgetEur',
+                         'minSurfaceSqm', 'financingStatus', 'availabilityStatus',
+                         'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       incoming().availabilityStatus == 'DISPONIBLE' &&
+                       isValidProspect(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(prospectId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidProspect(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName', 'phone', 'email', 'transactionType',
+                         'targetCategory', 'microRegion', 'preferredCommunes',
+                         'minBudgetEur', 'maxBudgetEur', 'minSurfaceSqm',
+                         'financingStatus', 'availabilityStatus', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(prospectId);
+    }
+
+    match /users/{userId}/voice_notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'dossierType', 'dossierId', 'dossierTitle', 'commune',
+                         'title', 'transcript', 'summary', 'keyPoints',
+                         'durationSeconds', 'localAudioPath', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dossierType', 'dossierId', 'dossierTitle', 'commune',
+                         'title', 'transcript', 'summary', 'keyPoints',
+                         'durationSeconds', 'localAudioPath', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidVoiceNote(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidVoiceNote(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'dossierType', 'dossierId', 'dossierTitle', 'commune',
+                         'title', 'transcript', 'summary', 'keyPoints', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+  }
+}

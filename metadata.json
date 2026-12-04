@@ -1,0 +1,6 @@
+{
+  "name": "Habitat",
+  "description": "Application Android dédiée aux terrains disponibles à La Réunion (974) : parcelles constructibles, lotissements, vue mer ou montagne, fiches PLU et simulateur foncier.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,406 @@
+{
+  "entities": {
+    "ScheduledVisit": {
+      "title": "ScheduledVisit",
+      "description": "Rendez-vous de visite foncière planifié par l'utilisateur pour un terrain à La Réunion.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase de l'utilisateur propriétaire du rendez-vous."
+        },
+        "propertyId": {
+          "type": "string",
+          "description": "Identifiant de la parcelle du catalogue Habitat 974."
+        },
+        "propertyTitle": {
+          "type": "string",
+          "description": "Titre du terrain visité."
+        },
+        "commune": {
+          "type": "string",
+          "description": "Commune et code postal 974 du terrain."
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "Date de visite au format YYYY-MM-DD."
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Créneau horaire sélectionné (heure Réunion)."
+        },
+        "visitMode": {
+          "type": "string",
+          "enum": ["SUR_PLACE", "VISIO_DRONE"],
+          "description": "Format de visite : sur parcelle ou repérage visio/drone."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMEE", "REPORTEE", "ANNULEE"],
+          "description": "Statut du rendez-vous."
+        },
+        "visitorName": {
+          "type": "string",
+          "description": "Nom du visiteur."
+        },
+        "visitorPhone": {
+          "type": "string",
+          "description": "Téléphone de contact."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Précisions ou questions pour le conseiller foncier (optionnel)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de création serveur (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Date de dernière modification serveur (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "propertyId",
+        "propertyTitle",
+        "commune",
+        "visitDate",
+        "timeSlot",
+        "visitMode",
+        "status",
+        "visitorName",
+        "visitorPhone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SignedVisitVoucher": {
+      "title": "SignedVisitVoucher",
+      "description": "Bon de visite signé numériquement et archivé par l'utilisateur pour un terrain à La Réunion.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase de l'utilisateur propriétaire du bon signé."
+        },
+        "voucherNumber": {
+          "type": "string",
+          "description": "Numéro de référence du bon de visite."
+        },
+        "templateType": {
+          "type": "string",
+          "enum": ["TERRAIN_STANDARD", "VISIO_DRONE", "MULTI_PARCELLES"],
+          "description": "Modèle de bon de visite utilisé."
+        },
+        "microRegion": {
+          "type": "string",
+          "enum": ["OUEST", "SUD", "NORD", "EST"],
+          "description": "Micro-région de La Réunion."
+        },
+        "commune": {
+          "type": "string",
+          "description": "Commune 974 du terrain visité."
+        },
+        "propertyTitle": {
+          "type": "string",
+          "description": "Désignation du terrain visité."
+        },
+        "cadastralRef": {
+          "type": "string",
+          "description": "Référence cadastrale du terrain."
+        },
+        "surfaceSqm": {
+          "type": "integer",
+          "description": "Surface du terrain en mètres carrés."
+        },
+        "priceEur": {
+          "type": "integer",
+          "description": "Prix affiché en euros."
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "Date de la visite signée (YYYY-MM-DD)."
+        },
+        "visitorName": {
+          "type": "string",
+          "description": "Nom complet du visiteur signataire."
+        },
+        "visitorPhone": {
+          "type": "string",
+          "description": "Téléphone du visiteur."
+        },
+        "visitorEmail": {
+          "type": "string",
+          "description": "Email du visiteur."
+        },
+        "agentName": {
+          "type": "string",
+          "description": "Nom du conseiller immobilier."
+        },
+        "agencyName": {
+          "type": "string",
+          "description": "Nom de l'agence ou mandataire."
+        },
+        "signaturePath": {
+          "type": "string",
+          "description": "Tracés vectoriels normalisés de la signature manuscrite du visiteur."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SIGNE", "ARCHIVE", "ANNULE"],
+          "description": "Statut du bon de visite signé."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Observations complémentaires sur la visite (optionnel)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "voucherNumber",
+        "templateType",
+        "microRegion",
+        "commune",
+        "propertyTitle",
+        "cadastralRef",
+        "surfaceSqm",
+        "priceEur",
+        "visitDate",
+        "visitorName",
+        "visitorPhone",
+        "visitorEmail",
+        "agentName",
+        "agencyName",
+        "signaturePath",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProspectClient": {
+      "title": "ProspectClient",
+      "description": "Fiche d'un client potentiel (acquéreur ou locataire) suivie par l'utilisateur à La Réunion.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase du conseiller propriétaire de la fiche client."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nom complet du client potentiel."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Numéro de téléphone de contact."
+        },
+        "email": {
+          "type": "string",
+          "description": "Adresse email du client potentiel."
+        },
+        "transactionType": {
+          "type": "string",
+          "enum": ["BUY", "RENT"],
+          "description": "Projet du client : acheter ou louer."
+        },
+        "targetCategory": {
+          "type": "string",
+          "enum": [
+            "TERRAINS",
+            "MAISONS",
+            "APPARTEMENTS",
+            "STUDIOS",
+            "LOCAUX_PROFESSIONNELS",
+            "BUREAUX",
+            "LOCAL_COMMERCIAL",
+            "CAFES_HOTELS_RESTAURANTS",
+            "LOCAL_ACTIVITE",
+            "AGRICULTURE_FORETS"
+          ],
+          "description": "Catégorie de bien recherchée."
+        },
+        "microRegion": {
+          "type": "string",
+          "enum": ["OUEST", "SUD", "NORD", "EST"],
+          "description": "Secteur géographique recherché à La Réunion."
+        },
+        "preferredCommunes": {
+          "type": "string",
+          "description": "Villes/communes souhaitées (ex. Saint-Paul, Saint-Pierre)."
+        },
+        "minBudgetEur": {
+          "type": "integer",
+          "description": "Budget minimum en euros."
+        },
+        "maxBudgetEur": {
+          "type": "integer",
+          "description": "Budget maximum en euros."
+        },
+        "minSurfaceSqm": {
+          "type": "integer",
+          "description": "Surface minimale souhaitée en m²."
+        },
+        "financingStatus": {
+          "type": "string",
+          "enum": ["COMPTANT", "ACCORD_BANQUE", "EN_ETUDE", "BAIL_PRO"],
+          "description": "Situation de financement du prospect."
+        },
+        "availabilityStatus": {
+          "type": "string",
+          "enum": ["DISPONIBLE", "VISITE_PLANIFIEE", "EN_OFFRE", "ARCHIVE"],
+          "description": "Disponibilité et avancement du prospect."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Critères complémentaires ou notes d'entretien (optionnel)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "phone",
+        "email",
+        "transactionType",
+        "targetCategory",
+        "microRegion",
+        "preferredCommunes",
+        "minBudgetEur",
+        "maxBudgetEur",
+        "minSurfaceSqm",
+        "financingStatus",
+        "availabilityStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceTranscript": {
+      "title": "VoiceTranscript",
+      "description": "Enregistrement dictaphone et retranscription IA rattachée à une visite ou à un dossier immobilier.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase de l'utilisateur propriétaire de la note vocale."
+        },
+        "dossierType": {
+          "type": "string",
+          "enum": ["VISITE", "CLIENT", "BON_SIGNE", "BIEN", "GENERAL"],
+          "description": "Type de dossier associé à la retranscription."
+        },
+        "dossierId": {
+          "type": "string",
+          "description": "Identifiant du dossier lié (visite, client, bon signé, bien ou general)."
+        },
+        "dossierTitle": {
+          "type": "string",
+          "description": "Libellé lisible du dossier associé."
+        },
+        "commune": {
+          "type": "string",
+          "description": "Commune 974 associée au dossier (optionnel)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Titre synthétique de la retranscription vocale."
+        },
+        "transcript": {
+          "type": "string",
+          "description": "Retranscription intégrale de tout ce qui a été dit."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Résumé rapide généré à partir de la retranscription."
+        },
+        "keyPoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Points clés extraits automatiquement de l'enregistrement."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Durée de l'enregistrement audio en secondes."
+        },
+        "localAudioPath": {
+          "type": "string",
+          "description": "Chemin local du fichier audio pour la réécoute sur l'appareil."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour."
+        }
+      },
+      "required": [
+        "userId",
+        "dossierType",
+        "dossierId",
+        "dossierTitle",
+        "commune",
+        "title",
+        "transcript",
+        "summary",
+        "keyPoints",
+        "durationSeconds",
+        "localAudioPath",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/visits/{visitId}": {
+      "schema": {
+        "$ref": "#/entities/ScheduledVisit"
+      },
+      "description": "Visites planifiées par l'utilisateur authentifié."
+    },
+    "/users/{userId}/signed_vouchers/{voucherId}": {
+      "schema": {
+        "$ref": "#/entities/SignedVisitVoucher"
+      },
+      "description": "Bons de visite signés enregistrés par l'utilisateur authentifié."
+    },
+    "/users/{userId}/prospects/{prospectId}": {
+      "schema": {
+        "$ref": "#/entities/ProspectClient"
+      },
+      "description": "Liste des clients potentiels suivis par l'utilisateur authentifié."
+    },
+    "/users/{userId}/voice_notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/VoiceTranscript"
+      },
+      "description": "Enregistrements dictaphone et retranscriptions rattachés aux visites et dossiers."
+    }
+  }
+}
